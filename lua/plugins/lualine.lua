@@ -155,6 +155,22 @@ return {
         padding = 1,
       }
 
+      -- "◆2/3" while this nvim's sluice session has more than one window:
+      -- which window, of how many. Hidden with one window and under tmux.
+      -- Same purple as the prompt's mark (starship color_6). Required lazily,
+      -- like claude above.
+      local windows = {
+        function()
+          return require("tmux-sessions").window_mark()
+        end,
+        cond = function()
+          local ok, ts = pcall(require, "tmux-sessions")
+          return ok and ts.window_mark() ~= ""
+        end,
+        color = { bg = bar_bg, fg = "#8C6FF0" },
+        padding = 1,
+      }
+
       require("lualine").setup({
         options = {
           disabled_filetypes = { statusline = { "dashboard", "alpha", "ministarter", "snacks_dashboard" } },
@@ -177,7 +193,7 @@ return {
             space,
             filename,
           },
-          lualine_x = { claude },
+          lualine_x = { windows, claude },
           lualine_y = { macro },
           lualine_z = {
             diff,
