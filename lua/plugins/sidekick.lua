@@ -129,30 +129,6 @@ return {
       expr = true,
       desc = "Goto/Apply Next Edit Suggestion",
     },
-    -- Ctrl+/ reaches Neovim under two different names, so bind both. Inside
-    -- tmux it arrives as the legacy byte 0x1f, which Neovim calls <C-_>.
-    -- Outside tmux (sluice, or a bare Ghostty) the kitty keyboard protocol is
-    -- live, Ghostty sends `CSI 47;5u`, and Neovim calls that <C-/> -- so the
-    -- <C-_> mapping on its own silently did nothing there.
-    {
-      "<C-/>",
-      function()
-        require("sidekick.cli").focus({ focus = true })
-      end,
-      desc = "Sidekick Toggle (focus)",
-      mode = { "n", "t", "i", "x" },
-      silent = true,
-    },
-    {
-      "<C-_>",
-      function()
-        -- Exit terminal-mode first so the toggle runs reliably from the chat input
-        require("sidekick.cli").focus({ focus = true })
-      end,
-      desc = "Sidekick Toggle (focus)",
-      mode = { "n", "t", "i", "x" },
-      silent = true,
-    },
     {
       "<leader>aa",
       function()
