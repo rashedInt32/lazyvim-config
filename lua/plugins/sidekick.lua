@@ -20,14 +20,12 @@ return {
           cmd = { "claude", "--allow-dangerously-skip-permissions", "--model", "claude-opus-5-5" },
           env = claude_env,
         },
-        claude_fable_51 = {
+        claude_fable_52 = {
           cmd = {
             "claude",
             "--allow-dangerously-skip-permissions",
-            "--settings",
-            '{"enabledPlugins":{"glass@glass":false}}',
             "--model",
-            "claude-fable-5-1",
+            "claude-fable-5-2",
           },
           env = claude_env,
         },
