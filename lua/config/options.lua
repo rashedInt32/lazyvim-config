@@ -75,7 +75,19 @@ vim.filetype.add({
   extension = {
     ["blade.php"] = "blade",
   },
+  -- LazyVim's util.dot extra maps .env.local/.env.production/... to "sh",
+  -- which attaches bashls and shellcheck flags every key as SC2034 "appears
+  -- unused" (and shfmt would format them on save). Send them to "env", the
+  -- filetype Nvim already gives a plain .env. Distinct anchored key plus
+  -- priority, because util.dot's add runs later and would overwrite a
+  -- same-key entry. .envrc is real shell and is left alone.
+  pattern = {
+    ["^%.env%.[%w_.-]+$"] = { "env", { priority = 10 } },
+  },
 })
+-- Keep the bash treesitter colours on env buffers (bashls only attaches to
+-- bash/sh filetypes, so this brings back highlighting, not the warnings).
+vim.treesitter.language.register("bash", "env")
 
 vim.opt.guicursor = {
   "n-v-c:block", -- Normal mode: block

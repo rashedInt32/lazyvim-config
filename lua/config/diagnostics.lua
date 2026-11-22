@@ -170,6 +170,42 @@ vim.api.nvim_create_autocmd("User", {
   callback = apply_diagnostic_config,
 })
 
+-- An error on `Effect.gen(function* () { ... })` spans the whole block, and the
+-- stock handler undercurls every line of it, so the code being typed sits under
+-- squiggles. Draw the underline on the diagnostic's first line only, up to its
+-- last non-blank character. Signs, the float and Trouble keep the full range;
+-- only the drawing is clamped, on a copy, so the shared diagnostic is untouched.
+local stock_underline = vim.diagnostic.handlers.underline
+
+-- vim.hl.range clamps an end column past the line to the line's end, so this
+-- stands in when the buffer has no text yet (show_once_loaded draws later).
+local PAST_LINE_END = 100000
+
+local function first_line_only(bufnr, d)
+  if not d.end_lnum or d.end_lnum <= d.lnum then
+    return d
+  end
+  local line = vim.api.nvim_buf_get_lines(bufnr, d.lnum, d.lnum + 1, false)[1]
+  local copy = {}
+  for k, v in pairs(d) do
+    copy[k] = v
+  end
+  copy.end_lnum = d.lnum
+  copy.end_col = line and math.max(#line:match("^(.-)%s*$"), d.col + 1) or PAST_LINE_END
+  return copy
+end
+
+vim.diagnostic.handlers.underline = {
+  show = function(namespace, bufnr, diagnostics, opts)
+    local clamped = {}
+    for i, d in ipairs(diagnostics) do
+      clamped[i] = first_line_only(bufnr, d)
+    end
+    stock_underline.show(namespace, bufnr, clamped, opts)
+  end,
+  hide = stock_underline.hide,
+}
+
 -- The dedupe above only sees diagnostics that arrive by push. A server that
 -- advertises `diagnosticProvider` is pulled through textDocument/diagnostic
 -- instead and bypasses the handler. vtsls does not advertise it today; if a
