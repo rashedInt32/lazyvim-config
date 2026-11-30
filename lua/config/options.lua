@@ -78,11 +78,15 @@ vim.filetype.add({
   -- LazyVim's util.dot extra maps .env.local/.env.production/... to "sh",
   -- which attaches bashls and shellcheck flags every key as SC2034 "appears
   -- unused" (and shfmt would format them on save). Send them to "env", the
-  -- filetype Nvim already gives a plain .env. Distinct anchored key plus
-  -- priority, because util.dot's add runs later and would overwrite a
-  -- same-key entry. .envrc is real shell and is left alone.
+  -- filetype Nvim already gives a plain .env. Needs a key distinct from
+  -- util.dot's "%.env%.[%w_.-]+" (its add runs later, on treesitter load, and
+  -- would overwrite a same-key entry) plus priority to sort ahead of it.
+  -- No ^/$ here: vim.filetype.add anchors every pattern itself, and an extra
+  -- "^" or "$" becomes a literal character, so the rule silently never matches.
+  -- The "/" makes it match against the full path. .envrc is real shell and is
+  -- left alone.
   pattern = {
-    ["^%.env%.[%w_.-]+$"] = { "env", { priority = 10 } },
+    [".*/%.env%.[%w_.-]+"] = { "env", { priority = 10 } },
   },
 })
 -- Keep the bash treesitter colours on env buffers (bashls only attaches to
