@@ -4,7 +4,11 @@ return {
   opts = {
     check_ts = true,
     disable_filetype = { "TelescopePrompt", "vim", "switcheroo" },
-    map_cr = false,
+    -- Enter between a pair opens an indented line and drops the closer below.
+    -- With this off, `{|}` + Enter left `|}` at the opener's indent, so code
+    -- typed there sat unindented until conform reformatted it on save.
+    -- blink's <CR> is { "fallback" }, which hands Enter to this mapping.
+    map_cr = true,
     map_bs = true,
     enable_check_bracket_line = false,
     ignored_next_char = "",
