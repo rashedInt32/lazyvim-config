@@ -7,8 +7,16 @@ return {
       local hooks = require("ibl.hooks")
 
       hooks.register(hooks.type.HIGHLIGHT_SETUP, function()
-        vim.api.nvim_set_hl(0, "IblIndentHidden", { fg = "#0a2a3d", nocombine = true })
-        vim.api.nvim_set_hl(0, "IblScopeVisible", { fg = "#5c5c5c", nocombine = true })
+        -- Old: dark-only colors. Uncomment these two and comment out the block
+        -- below to switch back.
+        -- vim.api.nvim_set_hl(0, "IblIndentHidden", { fg = "#0a2a3d", nocombine = true })
+        -- vim.api.nvim_set_hl(0, "IblScopeVisible", { fg = "#5c5c5c", nocombine = true })
+
+        -- New: follow 'background'. Dark keeps the old colors; light uses
+        -- parchment tints that match tidepool-light.
+        local light = vim.o.background == "light"
+        vim.api.nvim_set_hl(0, "IblIndentHidden", { fg = light and "#e9e1cf" or "#0a2a3d", nocombine = true })
+        vim.api.nvim_set_hl(0, "IblScopeVisible", { fg = light and "#b8ae9c" or "#5c5c5c", nocombine = true })
       end)
 
       require("ibl").setup({
