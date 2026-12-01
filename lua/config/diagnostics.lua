@@ -229,14 +229,31 @@ local ns = vim.api.nvim_create_namespace("diagnostic_inline_indicators")
 
 local severity_name = { "Error", "Warn", "Info", "Hint" }
 
-local function scale_rgb(rgb, factor)
-  local r = math.floor(math.floor(rgb / 65536) % 256 * factor)
-  local g = math.floor(math.floor(rgb / 256) % 256 * factor)
-  local b = math.floor(rgb % 256 * factor)
-  return string.format("#%02x%02x%02x", r, g, b)
+-- Mix `fg` into `bg`, keeping `alpha` of fg. Scaling fg toward black only
+-- worked on dark themes; on a light one it drew near-black boxes.
+local function blend(fg, bg, alpha)
+  local function channel(shift)
+    local f = math.floor(fg / shift) % 256
+    local b = math.floor(bg / shift) % 256
+    return math.floor(f * alpha + b * (1 - alpha))
+  end
+  return string.format("#%02x%02x%02x", channel(65536), channel(256), channel(1))
 end
 
+-- Light tints read stronger than dark ones at the same mix, so light uses less.
+local SPOTLIGHT_ALPHA = { dark = 0.35, light = 0.25 }
+
 local function setup_diagnostic_highlights()
+  local light = vim.o.background == "light"
+  -- A transparent Normal has no bg. Fall back to black or white, so a
+  -- transparent dark theme keeps exactly the old colors.
+  local normal = vim.api.nvim_get_hl(0, { name = "Normal", link = false })
+  local bg = normal.bg or (light and 0xffffff or 0x000000)
+  local alpha = SPOTLIGHT_ALPHA[light and "light" or "dark"]
+  local function spotlight(fg)
+    return blend(fg, bg, alpha)
+  end
+
   for _, name in ipairs(severity_name) do
     vim.api.nvim_set_hl(0, "Diagnostic" .. name .. "Italic", {
       link = "Diagnostic" .. name,
@@ -247,14 +264,14 @@ local function setup_diagnostic_highlights()
     local fg = src and src.fg
     if fg then
       vim.api.nvim_set_hl(0, "DiagnosticUnderline" .. name, { undercurl = true, sp = fg })
-      vim.api.nvim_set_hl(0, "DiagnosticSpotlight" .. name, { bg = scale_rgb(fg, 0.35) })
+      vim.api.nvim_set_hl(0, "DiagnosticSpotlight" .. name, { bg = spotlight(fg) })
     end
   end
 
   -- Unused / deprecated: fade to a muted grey pulled from Comment fg.
   local comment = vim.api.nvim_get_hl(0, { name = "Comment", link = false })
   if comment and comment.fg then
-    vim.api.nvim_set_hl(0, "DiagnosticSpotlightUnnecessary", { bg = scale_rgb(comment.fg, 0.35) })
+    vim.api.nvim_set_hl(0, "DiagnosticSpotlightUnnecessary", { bg = spotlight(comment.fg) })
   else
     vim.api.nvim_set_hl(0, "DiagnosticSpotlightUnnecessary", {})
   end
