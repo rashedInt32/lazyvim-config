@@ -93,11 +93,32 @@ vim.filetype.add({
 -- bash/sh filetypes, so this brings back highlighting, not the warnings).
 vim.treesitter.language.register("bash", "env")
 
+-- Cursor colour per mode, from the starship P5 palette (violet = normal, lime =
+-- typing). The TUI sends only the group's bg to the terminal (OSC 12); Rex shows
+-- it since mac preview.39. Re-set on ColorScheme, which clears custom groups.
+local function cursor_colors()
+  vim.api.nvim_set_hl(0, "CursorNormal", { bg = "#BF82FF" })
+  vim.api.nvim_set_hl(0, "CursorInsert", { bg = "#AEF455" })
+end
+cursor_colors()
+vim.api.nvim_create_autocmd("ColorScheme", { callback = cursor_colors })
+
+-- Keel (the native nvim window). `vim.g.keel` is true only there, and it is set
+-- before this file runs. Keel has no settings of its own: font, size and line gap
+-- come from these lines. Nothing here touches nvim in Rex.
+if vim.g.keel then
+  vim.o.guifont = "JetBrainsMono Nerd Font:h20"
+  vim.o.linespace = 2 -- 12x28 cell, the same as Rex
+  -- vim.g.keel_scroll_ms = 200 -- length of the scroll spring
+  -- vim.g.keel_smooth = true -- false: jump by whole lines
+  -- vim.g.keel_ligatures = true
+end
+
 vim.opt.guicursor = {
-  "n-v-c:block", -- Normal mode: block
-  "i-ci-ve:ver25", -- Insert mode: vertical bar
-  "r-cr:hor20", -- Replace mode: horizontal
-  "o:hor50", -- Operator pending
+  "n-v-c:block-CursorNormal", -- Normal mode: block
+  "i-ci-ve:ver25-CursorInsert", -- Insert mode: vertical bar
+  "r-cr:hor20-CursorInsert", -- Replace mode: horizontal
+  "o:hor50-CursorNormal", -- Operator pending
 }
 
 -- Override tab width for Go files (4 spaces)

@@ -9,7 +9,9 @@ return {
     -- "muted" original | "lifted" everything brighter | "hybrid" lifted content,
     -- muted scaffolding. Hex tables in the repo's PALETTE-LIFT.md.
     palette = "hybrid",
-    transparent = true,
+    -- Rex shows its own background through. Keel has no terminal behind it,
+    -- so there the theme paints its own.
+    transparent = not vim.g.keel,
     -- Trial: slant parameters and module names only (rose-pine flavor).
     styles = { italic_identifiers = true },
   },

@@ -165,7 +165,8 @@ return {
       quickfile = { enabled = true },
       scope = { enabled = true },
       scroll = {
-        enabled = true,
+        -- Keel scrolls in pixels itself. Two smooth scrollers would fight.
+        enabled = not vim.g.keel,
         smooth = true,
         speed = 10,
         delay = 50,

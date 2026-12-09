@@ -2,8 +2,19 @@ return {
   "briangwaltney/paren-hint.nvim",
   lazy = false,
   config = function()
-    -- custom highlight group - slightly darker than comment color (#7a9a9a)
-    vim.api.nvim_set_hl(0, "parenhint", { fg = "#5d7d7d" })
+    -- Custom group, a step quieter than Comment. Every :colorscheme runs
+    -- `hi clear`, which wipes it and leaves the ghost text in Normal white,
+    -- so re-apply it on ColorScheme. Dark sits below Comment #7a9a9a; light
+    -- sits a step lighter than tidepool-light's Comment #617f7f.
+    local function set_parenhint_hl()
+      local light = vim.o.background == "light"
+      vim.api.nvim_set_hl(0, "parenhint", { fg = light and "#78908e" or "#5d7d7d" })
+    end
+    set_parenhint_hl()
+    vim.api.nvim_create_autocmd("ColorScheme", {
+      group = vim.api.nvim_create_augroup("paren_hint_hl", { clear = true }),
+      callback = set_parenhint_hl,
+    })
 
     require("paren-hint").setup({
       -- Include the opening paren in the ghost text

@@ -51,8 +51,17 @@ vim.keymap.set("n", "<leader>au", function()
 end, { desc = "Pick Claude session" })
 
 vim.keymap.set("n", "J", "mzJ`z")
-vim.keymap.set("n", "<C-d>", "<C-d>zz")
-vim.keymap.set("n", "<C-u>", "<C-u>zz")
+-- Half-page scroll, then center. Both steps run in one call, so snacks.scroll
+-- animates a single move. As a plain "<C-d>zz" mapping, snacks started after
+-- the <C-d> part: the zz got lost and the next <C-u> was swallowed.
+local function half_page(key)
+  return function()
+    local count = vim.v.count > 0 and vim.v.count or ""
+    vim.cmd("normal! " .. count .. vim.keycode(key) .. "zz")
+  end
+end
+vim.keymap.set("n", "<C-d>", half_page("<C-d>"))
+vim.keymap.set("n", "<C-u>", half_page("<C-u>"))
 vim.keymap.set("n", "n", "nzzzv")
 vim.keymap.set("n", "N", "Nzzzv")
 vim.keymap.set("n", "=ap", "ma=ap'a")
