@@ -62,3 +62,4 @@ require("lazy").setup({
 require("config.diagnostics")
 require("config.claude_mark")
 require("config.tmux")
+require("config.ts_indent")
